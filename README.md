@@ -1,4 +1,4 @@
-# python-20220322-deck451
+# kafka_python_demo
 
 ## What is it?
 This is a working Proof of Concept on a Kafka messaging system using
