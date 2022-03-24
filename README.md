@@ -4,6 +4,13 @@
 This is a working Proof of Concept on a Kafka messaging system using
 its Python API.
 
+## What does it do?
+Through a Kafka producer-broker-consumer messaging system, metrics about website availability are
+generated using the `requests` Python module, such as response code and response elapsed time. These
+metrics are being used to produce messages which are then fed to a Kafka topic using a Python Kafka
+producer class implementation. A Python Kafka consumer class implementation subscribes to said topic,
+picks the message up and sends it to a local PostgreSQL database.
+
 ## How does it work?
 The system is launching 5 Docker containers:
 - the Zookeeper container, which is, a requirement for Kafka to work;
