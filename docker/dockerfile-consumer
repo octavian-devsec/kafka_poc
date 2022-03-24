@@ -1,0 +1,29 @@
+# set base image
+FROM ubuntu:20.04
+
+# update system
+RUN apt update
+
+# install python3-pip, libpq-dev and python-dev
+RUN apt install -y python3-pip
+RUN apt install -y libpq-dev
+
+# make consumer directory
+RUN mkdir /consumer
+
+# copy application onto the image
+COPY ./src/py/consumer.py /consumer
+COPY ./requirements-consumer /consumer
+COPY ./scripts/wait-for-it.sh /consumer
+
+# change directory into /src
+WORKDIR /consumer
+
+# wait for it executable
+RUN chmod +x wait-for-it.sh
+
+# install required packages for app
+RUN pip3 install -r requirements-consumer
+
+# entrypoint
+ENTRYPOINT ./wait-for-it.sh -t 15 kafka:9093 -- python3 consumer.py

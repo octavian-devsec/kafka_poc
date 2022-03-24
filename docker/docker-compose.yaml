@@ -1,0 +1,58 @@
+version: "3"
+
+services:
+    zookeeper:
+        image: confluentinc/cp-zookeeper:latest
+        container_name: zookeeper_container
+        ports:
+            - "2181:2181"
+        environment:
+            ZOOKEEPER_CLIENT_PORT: "2181"
+    kafka:
+        image: confluentinc/cp-kafka:latest
+        depends_on:
+            - zookeeper
+        container_name: kafka_container
+        ports:
+            - "9092:9092"
+        environment:
+            KAFKA_ADVERTISED_LISTENERS: INTERNAL://${KAFKA_INTERNAL}, EXTERNAL://${KAFKA_EXTERNAL}
+            KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+            KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT, EXTERNAL:PLAINTEXT
+            KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+            KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+            KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    consumer:
+        image: consumer:latest
+        depends_on:
+            - kafka
+        container_name: consumer_container
+        environment:
+            KAFKA: ${KAFKA_INTERNAL}
+            TOPIC: ${TOPIC}
+            PG_USER: ${POSTGRESQL_USER}
+            PG_PWD: ${POSTGRESQL_PASSWORD}
+            PG_DB: ${POSTGRESQL_DATABASE}
+            PG_HOST: ${POSTGRESQL_HOST}
+            PG_PORT: ${POSTGRESQL_PORT}
+    producer:
+        image: producer:latest
+        depends_on:
+            - kafka
+        container_name: producer_container
+        environment:
+            KAFKA: ${KAFKA_INTERNAL}
+            TOPIC: ${TOPIC}
+            URL: ${URL}
+    postgres:
+        image: postgres:latest
+        container_name: postgres_container
+        restart: always
+        ports:
+            - "5432:5432"
+        environment:
+            POSTGRES_USER: ${POSTGRESQL_USER}
+            POSTGRES_PASSWORD: ${POSTGRESQL_PASSWORD}
+            POSTGRES_DB: ${POSTGRESQL_DATABASE}
+        volumes:
+            - ../src/sql/create_tables.sql:/docker-entrypoint-initdb.d/create_tables.sql:ro

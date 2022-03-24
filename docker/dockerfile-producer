@@ -1,0 +1,29 @@
+# set base image
+FROM ubuntu:20.04
+
+# update system
+RUN apt update
+
+# install python3-pip
+RUN apt install -y python3-pip
+
+# make producer directory
+RUN mkdir /producer
+
+# copy application onto the image
+COPY ./src/py/producer.py /producer
+COPY ./src/py/topic_creator.py /producer
+COPY ./requirements-producer /producer
+COPY ./scripts/wait-for-it.sh /producer
+
+# change directory into /src
+WORKDIR /producer
+
+# wait for it executable
+RUN chmod +x wait-for-it.sh
+
+# install required packages for app
+RUN pip3 install -r requirements-producer
+
+# entrypoint
+ENTRYPOINT ./wait-for-it.sh -t 15 kafka:9093 -- python3 producer.py
