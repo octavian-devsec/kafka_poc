@@ -3,6 +3,7 @@
 # pylint: disable=no-self-use
 # pylint: disable=no-value-for-parameter
 # pylint: disable=too-many-function-args
+
 import unittest
 from unittest.mock import patch, MagicMock
 from producer import DemoProducer
@@ -16,7 +17,7 @@ class TestTopicCreator(unittest.TestCase):
         """Test topic creator instance."""
         with patch.object(DemoTopicCreator, "__init__", lambda x: None):
             instance = DemoTopicCreator()
-            assert isinstance(instance, DemoTopicCreator)
+            self.assertIsInstance(instance, DemoTopicCreator)
 
     def test_create_topic(self):
         """Test create topic method."""
@@ -41,17 +42,24 @@ class TestProducer(unittest.TestCase):
         """Test producer instance."""
         with patch.object(DemoProducer, "__init__", lambda x: None):
             instance = DemoProducer()
-            assert isinstance(instance, DemoProducer)
+            self.assertIsInstance(instance, DemoProducer)
 
-    def test_generate_message(self):
-        """Test generate message method."""
+    def test_generate_message_result(self):
+        """Test generate message method result type and value."""
+        with patch.object(DemoProducer, "__init__", lambda x: None):
+            instance = DemoProducer()
+            with patch.object(DemoProducer, "generate_message",
+                return_value={"url": "test_url", "elapsed": 0.15, "code": 666}):
+                result = instance.generate_message("test_url")
+                self.assertDictEqual(result, {"url": "test_url", "elapsed": 0.15, "code": 666})
+
+    def test_generate_message_called_once(self):
+        """Test generate message method call number and arg(s) value(s)."""
         with patch.object(DemoProducer, "__init__", lambda x: None):
             instance = DemoProducer()
             with patch.object(DemoProducer, "generate_message",
                 return_value={"url": "test_url", "elapsed": 0.15, "code": 666}) as mock_method:
-                result = instance.generate_message("test_url")
-                assert isinstance(result, dict)
-                assert result["url"] == "test_url"
+                _ = instance.generate_message("test_url")
                 mock_method.assert_called_once_with("test_url")
 
     def test_publish_to_topic(self):
@@ -77,7 +85,7 @@ class TestConsumer(unittest.TestCase):
         """Test consumer instance."""
         with patch.object(DemoConsumer, "__init__", lambda x: None):
             instance = DemoConsumer()
-            assert isinstance(instance, DemoConsumer)
+            self.assertIsInstance(instance, DemoConsumer)
 
     def test_write_to_db(self):
         """Test write to database method."""
