@@ -28,7 +28,7 @@ sudo apt install docker-compose
 
 ## How can I install this project and see it in action?
 ```bash
-git clone https://github.com/aiven-recruitment/python-20220322-deck451.git
+git clone https://gitlab.com/deck451/kafka_python_demo.git
 ./scripts/start.sh
 ```
 
